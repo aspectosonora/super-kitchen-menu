@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050705">
+  <title>Administración | Súper Kitchen</title>
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <main class="admin-app">
+    <header class="admin-header">
+      <a href="./index.html" aria-label="Volver al menú">‹</a>
+      <img src="./assets/logo-estrella-tagline.png" alt="Súper Kitchen">
+      <span>ADMIN</span>
+    </header>
+    <section class="admin-login" id="admin-login">
+      <p class="admin-eyebrow">PANEL DE CONTROL</p>
+      <h1>Pedidos</h1>
+      <p>Ingresa con el WhatsApp de administración.</p>
+      <form id="admin-login-form">
+        <label>Número de WhatsApp<input id="admin-phone" type="tel" inputmode="tel" autocomplete="username" required placeholder="644 256 1819"></label>
+        <label>Contraseña<input id="admin-password" type="password" autocomplete="current-password" required placeholder="Tu contraseña segura"></label>
+        <button type="submit">INGRESAR <span aria-hidden="true">›</span></button>
+      </form>
+      <p class="admin-message" id="admin-login-message" role="status" aria-live="polite"></p>
+    </section>
+    <section class="admin-dashboard" id="admin-dashboard" hidden>
+      <div class="admin-dashboard__heading"><div><p class="admin-eyebrow">SÚPER KITCHEN</p><h1>Pedidos recibidos</h1></div><div class="admin-dashboard__actions"><button class="admin-refresh" id="admin-refresh" type="button">Actualizar</button><button class="admin-logout" id="admin-logout" type="button">Salir</button></div></div>
+      <p class="admin-message" id="admin-list-message" role="status" aria-live="polite"></p>
+      <div class="admin-orders" id="admin-orders"></div>
+    </section>
+    <footer>Base operativa · Ciudad Obregón</footer>
+  </main>
+</body>
+</html>

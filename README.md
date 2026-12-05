@@ -14,4 +14,33 @@ Abre `http://127.0.0.1:8765/preview-hero/`.
 
 ## Publicación
 
-Sitio estático servido por Vercel desde `vercel.json`; no requiere paquetes ni compilación.
+El sitio y las rutas de pedido se publican juntos en Vercel. El backend usa el Admin SDK de Firebase para escribir pedidos en Cloud Firestore; el navegador no tiene acceso directo a los documentos.
+
+## Firebase y pedidos
+
+- Proyecto: `super-kitchen-menu-2026`.
+- Firestore: base `(default)` en `northamerica-south1` (Querétaro). Las reglas de `firestore.rules` niegan acceso directo desde clientes.
+- Los pedidos se guardan en `orders` con folio `SK-AAAAMMDD-XXXXXX`, datos de entrega, productos, subtotal, envío, total y estado. El servidor vuelve a validar los precios y extras del menú antes de guardar.
+- El envío a domicilio se cotiza con la distancia por ruta desde Nainari 210: 0–3.9 km $35; 4–4.9 $40; 5–5.9 $45; 6–6.9 $50; 7–7.9 $55; 8–8.9 $60; 9–9.9 $65. Constellation, Villa Bonita, Cócorit y Esperanza se cobran a $70. Las direcciones fuera de esas zonas requieren confirmación por WhatsApp.
+- El pedido queda en estado `recibido` al guardarse; eso no significa que Súper Kitchen ya lo haya aceptado. Los cambios de estado se guardan con fecha y actor. Un identificador evita duplicarlo si se reintenta el envío; la configuración del repo define TTL para los registros auxiliares una vez desplegados los índices.
+- El acceso al panel `/preview-hero/admin.html` usa el WhatsApp configurado y una contraseña almacenada como hash scrypt; la sesión se firma en servidor y se guarda en cookie `HttpOnly`.
+- Estados disponibles: recibido, confirmado, preparando, listo, entregado y cancelado. La comanda se imprime desde cada pedido.
+
+### Variables privadas de Vercel
+
+Configura para Production y Preview, sin agregarlas a Git:
+
+| Variable | Valor |
+| --- | --- |
+| `FIREBASE_PROJECT_ID` | `super-kitchen-menu-2026` |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | JSON de una cuenta de servicio con el rol mínimo `roles/datastore.user` |
+| `ADMIN_PHONE_E164` | `+526442561819` |
+| `ADMIN_PASSWORD_SCRYPT` | Hash producido por `node scripts/hash-admin-password.cjs` |
+| `ADMIN_SESSION_SECRET` | Secreto aleatorio de al menos 32 caracteres |
+| `GOOGLE_MAPS_API_KEY` | Clave privada de servidor con Routes API habilitada y facturación configurada, para calcular el costo por distancia de ruta |
+
+Genera el hash desde una terminal interactiva; la contraseña no se muestra mientras la escribes. Elige una clave única de al menos 14 caracteres. No reutilices la clave de prueba compartida en esta conversación. Para `ADMIN_SESSION_SECRET`, genera un valor con `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"` y pégalo directamente en Vercel. No lo guardes en archivos del repositorio.
+
+La llave de cuenta de servicio es una credencial privilegiada: guárdala únicamente como variable privada de Vercel, limita el rol de la cuenta a Firestore y revoca la llave si se expone. No la subas al repositorio ni la envíes por chat.
+
+Una vez configuradas las variables, publica el proyecto en Vercel. Para desplegar las reglas cerradas y los TTL con Firebase CLI, ejecuta `firebase login` con la cuenta que administra el proyecto y luego `firebase deploy --only firestore`.

@@ -1,0 +1,45 @@
+@font-face{font-family:Bungee;src:url("./assets/Bungee-Regular.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Bahnschrift;src:url("./assets/Bahnschrift.ttf") format("truetype");font-display:swap}
+:root{font-family:Bahnschrift,Arial,sans-serif;color:#090b09;background:#111;--green:#078b3b;--yellow:#ffe20a;--black:#050705}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#111}
+button,input{font:inherit}
+.admin-app{width:min(100%,480px);min-height:100vh;margin:auto;padding:0 18px 28px;background:#f7f7f4;box-shadow:0 0 40px #0007}
+.admin-header{position:sticky;top:0;z-index:2;height:68px;margin:0 -18px;padding:7px 16px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--black);color:#fff}
+.admin-header>a{color:#fff;text-decoration:none;font-size:38px;line-height:1}
+.admin-header img{width:132px;height:54px;object-fit:contain;justify-self:center}
+.admin-header>span{font:10px Bungee,sans-serif;text-align:right;color:var(--yellow)}
+.admin-login{padding:clamp(42px,12vh,90px) 4px 48px}
+.admin-eyebrow{margin:0 0 6px;color:var(--green);font:12px Bungee,sans-serif;letter-spacing:.05em}
+h1{margin:0;font:clamp(28px,8vw,38px)/1.1 Bungee,sans-serif}
+.admin-login>p:not(.admin-eyebrow,.admin-message){margin:10px 0 28px;color:#525852}
+form{display:grid;gap:17px}
+form label{display:grid;gap:7px;font-weight:700}
+input{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid #b7c9bb;border-radius:12px;background:#fff;color:#101410}
+input:focus{outline:3px solid #078b3b38;border-color:var(--green)}
+form button,.admin-logout,.admin-order__print{min-height:46px;border:2px solid var(--black);border-radius:14px;background:var(--yellow);color:var(--black);font:15px Bungee,sans-serif;cursor:pointer}
+form button{margin-top:5px}
+form button span{margin-left:9px;font-size:24px;vertical-align:-2px}
+.admin-message{min-height:22px;margin:14px 0 0;color:#9b1c16;font-size:14px;font-weight:700}
+.admin-dashboard{padding:28px 0 42px}
+.admin-dashboard__heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-logout{min-height:38px;padding:0 13px;font:12px Bungee,sans-serif}
+.admin-dashboard__actions{display:flex;gap:7px;align-items:center}.admin-refresh{min-height:38px;padding:0 11px;border:1.5px solid #929b92;border-radius:12px;background:#fff;font-weight:700;cursor:pointer}
+.admin-orders{display:grid;gap:14px}
+.admin-order{padding:15px;border:1.5px solid #111;border-radius:16px;background:#fff;box-shadow:3px 4px 0 #111}
+.admin-order__top{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.admin-order.print-target::before{content:"SÚPER KITCHEN · COMANDA";display:none}
+.admin-order h2{margin:0;font:14px Bungee,sans-serif}
+.admin-order time,.admin-order__contact,.admin-order__delivery,.admin-order__notes{display:block;margin-top:5px;color:#414741;font-size:13px}
+.admin-order__contact a{color:#07582d}
+.admin-order__items{margin:12px 0;padding:10px 0;border-top:1px solid #d8ddd8;border-bottom:1px solid #d8ddd8;list-style:none}
+.admin-order__items li{display:flex;justify-content:space-between;gap:8px;margin:5px 0;font-size:13px}
+.admin-order__items small{display:block;color:#606760}
+.admin-order__total{display:flex;justify-content:space-between;align-items:center;font:16px Bungee,sans-serif}
+.admin-order__status{width:100%;margin-top:12px;min-height:42px;border:1px solid #9ba69b;border-radius:10px;background:white}
+.admin-order__print{width:100%;margin-top:9px;min-height:40px;background:var(--black);color:white;font-size:12px}
+.admin-empty{padding:26px 16px;border-radius:14px;background:#fff;text-align:center;color:#4a514a}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+footer{padding:16px 0 0;color:#737973;font-size:12px;text-align:center}
+@page{size:58mm auto;margin:3mm}
+@media print{body,.admin-app{width:52mm;min-height:0;margin:0;padding:0;background:#fff;box-shadow:none}.admin-header,.admin-dashboard__heading,.admin-order__status,.admin-order__print,footer{display:none!important}.admin-order{display:none!important;width:52mm;padding:0;border:0;box-shadow:none}.admin-order.print-target{display:block!important}.admin-order.print-target::before{display:block;margin:0 0 8px;font:12px Bungee,sans-serif;text-align:center}.admin-dashboard{padding:0}.admin-order__items li,.admin-order__items small,.admin-order__delivery,.admin-order__notes{color:#111}}

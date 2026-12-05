@@ -1,5 +1,10 @@
 # Exclude local-only files; deployed assets stay in the GitHub allowlist.
-.env.local
+.env*
+.git
+.vercel
+node_modules
+respaldo-*/
+firebase-debug.log
 Aplicación Súper Kitchen_ pedido saludable.png
 cotizacion-superkitchen.html
 cotizacion-superkitchen.pdf
@@ -7,19 +12,12 @@ DIAGNOSTICO_CODEX_DESKTOP.md
 Fotos/Foto Cuadrada DIDI/16.png
 Fotos/Foto Cuadrada DIDI/21.png
 Fotos/Foto Cuadrada DIDI/29.png
-Fotos/Foto Cuadrada DIDI/Aderezo Chipotle.png
-Fotos/Foto Cuadrada DIDI/Aderezo Ranch.png
-Fotos/Foto Cuadrada DIDI/Aderezo Teriyaki.png
-Fotos/Foto Cuadrada DIDI/Bowl de Res.png
 Fotos/Foto Cuadrada DIDI/Ceviche de atún.png
-Fotos/Foto Cuadrada DIDI/Ensalada de Atún Sellado.png
 Fotos/Foto Cuadrada DIDI/Ensalada de Res.png
 Fotos/Foto Cuadrada DIDI/Foto cuadrada DIDI .psd
 Fotos/Foto Cuadrada DIDI/Jugo Verde.png
 Fotos/Foto Cuadrada DIDI/Licuado Fresa.png
 Fotos/Foto Cuadrada DIDI/Licuado Plátano.png
-Fotos/Foto Cuadrada DIDI/Pasta Chipotle de Pollo.png
-Fotos/Foto Cuadrada DIDI/Pasta teriyaki de Res.png
 Fotos/Foto Cuadrada DIDI/Pollo con papas a la brava.png
 Fotos/Foto Cuadrada DIDI/Pollo con papas a la chipotle.png
 Fotos/Foto Cuadrada DIDI/Pollo con papas a la verde.png

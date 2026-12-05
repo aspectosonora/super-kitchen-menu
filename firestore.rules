@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // La app accede a Firestore a través de las rutas protegidas de Vercel.
+    // El Admin SDK del servidor omite estas reglas; el navegador no tiene acceso directo.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

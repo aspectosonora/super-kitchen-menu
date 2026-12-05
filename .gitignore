@@ -2,7 +2,20 @@
 !/.gitignore
 !/README.md
 !/vercel.json
+!/firebase.json
+!/.firebaserc
+!/firestore.rules
+!/firestore.indexes.json
+!/package.json
+!/package-lock.json
+!/scripts/
+!/scripts/**
+!/api/
+!/api/**
 !/preview-hero/
+!/preview-hero/admin.html
+!/preview-hero/admin.css
+!/preview-hero/admin.js
 !/Fotos/
 !/Recursos/
 
@@ -12,6 +25,8 @@
 !/Fotos/Foto Cuadrada DIDI/Teriyaki de pollo.png
 !/Fotos/Foto Cuadrada DIDI/Pechuga Grill.png
 !/Fotos/Foto Cuadrada DIDI/Pasta Verde de Pollo.png
+!/Fotos/Foto Cuadrada DIDI/Pasta Chipotle de Pollo.png
+!/Fotos/Foto Cuadrada DIDI/Pasta teriyaki de Res.png
 !/Fotos/Foto Cuadrada DIDI/Ensalada de Pollo.png
 !/Fotos/Foto Cuadrada DIDI/Tiradito de Atún.png
 !/Fotos/Foto Cuadrada DIDI/Bowl de Pollo.png
@@ -20,6 +35,11 @@
 !/Fotos/Foto Cuadrada DIDI/Chipotle Bowl.png
 !/Fotos/Foto Cuadrada DIDI/Green Bowl.png
 !/Fotos/Foto Cuadrada DIDI/Bowl de Atún.png
+!/Fotos/Foto Cuadrada DIDI/Bowl de Res.png
+!/Fotos/Foto Cuadrada DIDI/Ensalada de Atún Sellado.png
+!/Fotos/Foto Cuadrada DIDI/Aderezo Chipotle.png
+!/Fotos/Foto Cuadrada DIDI/Aderezo Ranch.png
+!/Fotos/Foto Cuadrada DIDI/Aderezo Teriyaki.png
 !/Fotos/Foto Cuadrada DIDI/Bebidas.png
 
 /Recursos/*
