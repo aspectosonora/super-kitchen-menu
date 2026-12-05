@@ -29,6 +29,7 @@ module.exports = async function orders(req, res) {
   let shipping = 0;
   let deliveryDistanceKm = null;
   let deliveryZone = null;
+  let deliveryFeeStatus = "confirmado";
 
   try {
     const db = getDatabase();
@@ -36,16 +37,19 @@ module.exports = async function orders(req, res) {
     if (delivery === "Domicilio") {
       try {
         const quote = await quoteDelivery(address, neighborhood);
-        if (quote.fee === null) return send(res, 422, { error: "Tu dirección rebasa el rango de entrega publicado; confirma el costo por WhatsApp." });
-        shipping = quote.fee;
+        if (quote.fee === null) {
+          shipping = null;
+          deliveryFeeStatus = "por_confirmar";
+        } else shipping = quote.fee;
         deliveryDistanceKm = quote.distanceKm;
         deliveryZone = quote.specialZone || null;
       } catch (error) {
         console.error("delivery_quote_failed", error?.message || "unknown");
-        return send(res, 503, { error: "No se pudo calcular el envío. Inténtalo más tarde o confirma por WhatsApp." });
+        shipping = null;
+        deliveryFeeStatus = "por_confirmar";
       }
     }
-    const total = subtotal + shipping;
+    const total = shipping === null ? null : subtotal + shipping;
     const ref = db.collection("orders").doc();
     const requestRef = db.collection("_order_requests").doc(requestId);
     const createdAt = Timestamp.now();
@@ -53,7 +57,7 @@ module.exports = async function orders(req, res) {
     const order = {
       folio,
       customer: { name, phone },
-      delivery: { type: delivery, address: delivery === "Domicilio" ? address : "", neighborhood: delivery === "Domicilio" ? neighborhood : "", reference: delivery === "Domicilio" ? reference : "", pickupAt: delivery === "Recoger" ? "Nainari 210, Cd. Obregón" : "" },
+      delivery: { type: delivery, address: delivery === "Domicilio" ? address : "", neighborhood: delivery === "Domicilio" ? neighborhood : "", reference: delivery === "Domicilio" ? reference : "", pickupAt: delivery === "Recoger" ? "Nainari 210, Cd. Obregón" : "", feeStatus: delivery === "Domicilio" ? deliveryFeeStatus : "confirmado" },
       payment: { method: payment, status: "pendiente", cashChange: payment === "Efectivo" ? cash : "" },
       notes,
       items,

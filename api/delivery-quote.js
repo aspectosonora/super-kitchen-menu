@@ -17,7 +17,8 @@ module.exports = async function deliveryQuote(req, res) {
   if (buckets.size > 5000) for (const [key, value] of buckets) if (now - value.startedAt > 60_000) buckets.delete(key);
   try {
     const quote = await quoteDelivery(address, neighborhood);
-    if (quote.fee === null) return send(res, 422, { error: "Esta dirección rebasa el rango de entrega publicado; confirma el costo por WhatsApp.", distanceKm: quote.distanceKm });
+    if (quote.fee === null) return send(res, 200, { ...quote, feeStatus: "por_confirmar" });
+    quote.feeStatus = "confirmado";
     return send(res, 200, quote);
   } catch (error) {
     console.error("delivery_quote_failed", error?.message || "unknown");

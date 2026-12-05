@@ -241,29 +241,28 @@
     if(!address||!neighborhood){deliveryQuote=null;deliveryQuoteKey="";status.textContent="Ingresa la dirección y colonia para calcular el envío.";renderCart();return null;}
     if(deliveryQuote&&deliveryQuoteKey===key)return deliveryQuote;
     deliveryQuote=null;deliveryQuoteKey=key;status.textContent="Calculando ruta desde Nainari 210…";renderCart();
-    try{const response=await fetch("/api/delivery-quote",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({address,neighborhood})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"No se pudo calcular el envío.");if(deliveryQuoteKey!==key)return null;deliveryQuote=data;status.textContent=`Envío ${money(data.fee)}${data.specialZone?" · zona especial":""}${data.distanceKm?` · ${data.distanceKm.toFixed(1)} km`:""}`;renderCart();return data;}catch(error){if(deliveryQuoteKey===key){status.textContent=error.message;renderCart();}throw error;}
+    try{const response=await fetch("/api/delivery-quote",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({address,neighborhood})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"No se pudo calcular el envío.");if(deliveryQuoteKey!==key)return null;deliveryQuote=data;if(data.fee==null){status.textContent="Envío por confirmar. Puedes enviar tu pedido y te confirmamos el costo por WhatsApp.";}else{status.textContent=`Envío ${money(data.fee)}${data.specialZone?" · zona especial":""}${data.distanceKm?` · ${data.distanceKm.toFixed(1)} km`:""}`;}renderCart();return data;}catch(error){if(deliveryQuoteKey!==key)return null;deliveryQuote={fee:null,feeStatus:"por_confirmar"};status.textContent="No pudimos calcular el envío automáticamente. Puedes enviar el pedido y confirmaremos el costo por WhatsApp.";renderCart();return deliveryQuote;}
   }
   drawer.querySelectorAll('input[name="delivery-type"],input[name="payment-method"]').forEach((input)=>input.addEventListener("change",()=>{syncDeliveryFields();if(input.name==="delivery-type"){deliveryQuote=null;deliveryQuoteKey="";if(input.value==="Domicilio")estimateDelivery().catch(()=>{});else renderCart();}}));
   [$("#delivery-address",drawer),$("#delivery-neighborhood",drawer)].forEach((input)=>{input.addEventListener("input",()=>{deliveryQuote=null;deliveryQuoteKey="";$("#delivery-estimate",drawer).textContent="Actualiza el envío al terminar la dirección.";renderCart();});input.addEventListener("blur",()=>estimateDelivery().catch(()=>{}));});
   deliveryForm.addEventListener("submit",(event)=>event.preventDefault());
   syncDeliveryFields();
-  function cartTotals() { const subtotal=cart.reduce((sum,item)=>sum+item.price*item.quantity,0),home=$("input[name=delivery-type]:checked",drawer)?.value==="Domicilio",shipping=home&&deliveryQuote?deliveryQuote.fee:0;return {count:cart.reduce((sum,item)=>sum+item.quantity,0),subtotal,shipping,total:subtotal+shipping}; }
+  function cartTotals() { const subtotal=cart.reduce((sum,item)=>sum+item.price*item.quantity,0),home=$("input[name=delivery-type]:checked",drawer)?.value==="Domicilio",quotePending=home&&(!deliveryQuote||deliveryQuote.fee==null),shipping=quotePending?null:(home?deliveryQuote.fee:0);return {count:cart.reduce((sum,item)=>sum+item.quantity,0),subtotal,shipping,total:shipping==null?null:subtotal+shipping,quotePending}; }
   function renderCart() {
     saveCart();
-    const {count,subtotal,shipping,total}=cartTotals(), badge=$("#cart-count");
+    const {count,subtotal,shipping,total,quotePending}=cartTotals(), badge=$("#cart-count");
     badge.textContent=String(count); badge.hidden=count===0;
     const orderBar=$("#order-bar");
     orderBar.hidden=count===0;
     document.body.classList.toggle("has-order-bar",count>0);
     $("#order-count").textContent=`${count} ${count===1?"producto":"productos"}`;
-    $("#order-total").textContent=money(total);
-    orderBar.setAttribute("aria-label",`Ver pedido, ${count} ${count===1?"producto":"productos"}, ${money(total)}`);
+    $("#order-total").textContent=quotePending?`${money(subtotal)} + envío`:money(total);
+    orderBar.setAttribute("aria-label",`Ver pedido, ${count} ${count===1?"producto":"productos"}, ${quotePending?`${money(subtotal)} más envío por confirmar`:money(total)}`);
     $("#cart-rows",drawer).innerHTML=cart.map((item,index)=>{const addonText=(item.addOns||[]).map((selected)=>{const addon=addOns.find((entry)=>entry.id===selected.id);return addon?`${addon.name} × ${selected.quantity}`:""}).filter(Boolean).join(", ");return `<article class="cart-row"><div class="cart-row__image"><img src="${item.image}" alt="" loading="lazy"></div><div class="cart-row__info"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml([item.options.join(" · "),addonText,item.notes?`Nota: ${item.notes}`:""].filter(Boolean).join(" · "))}</small></div><strong class="cart-row__price">${money(item.price*item.quantity)}</strong><div class="cart-row__controls"><button type="button" data-cart-index="${index}" data-cart-delta="-1" aria-label="Quitar uno">−</button><strong>${item.quantity}</strong><button type="button" data-cart-index="${index}" data-cart-delta="1" aria-label="Agregar uno">+</button></div><button class="cart-row__remove" type="button" data-remove="${index}" aria-label="Eliminar ${escapeHtml(item.name)}"><img src="${icon("eliminar")}" alt=""></button></article>`}).join("");
     $("#cart-total",drawer).textContent=money(subtotal);
-    const quotePending=$("input[name=delivery-type]:checked",drawer)?.value==="Domicilio"&&!deliveryQuote;
     $("#cart-shipping-total",drawer).textContent=quotePending?"Pendiente":money(shipping);
     $("#cart-grand-total",drawer).textContent=quotePending?"Pendiente":money(total);
-    $("#cart-shipping-note",drawer).textContent=$("input[name=delivery-type]:checked",drawer)?.value==="Domicilio"?(deliveryQuote?(deliveryQuote.distanceKm?`Ruta ${deliveryQuote.distanceKm.toFixed(1)} km desde Nainari 210.`:"Zona especial con tarifa fija de $70."):"El envío se calcula con la ruta desde Nainari 210."):"Recoger en sucursal: sin costo de envío.";
+    $("#cart-shipping-note",drawer).textContent=$("input[name=delivery-type]:checked",drawer)?.value==="Domicilio"?(quotePending?"El costo se confirmará por WhatsApp antes de preparar tu pedido.":(deliveryQuote.distanceKm?`Ruta ${deliveryQuote.distanceKm.toFixed(1)} km desde Nainari 210.`:"Zona especial con tarifa fija de $70.")):"Recoger en sucursal: sin costo de envío.";
     $("#cart-empty",drawer).hidden=count>0;
     $("#empty-cart",drawer).disabled=count===0;
     $("#send-order",drawer).disabled=count===0;
@@ -299,7 +298,8 @@
       const lines=saved.items.map((item)=>`• ${item.quantity} x ${item.name}${item.options.length?` (${item.options.join(", ")})`:""}${item.addOns?.length?` · Extras: ${item.addOns.map((addon)=>`${addon.quantity} × ${addon.name}`).join(", ")}`:""}${item.notes?` — Nota: ${item.notes}`:""}: ${money(item.lineTotal)}`);
       const savedAddress=saved.delivery?.type==="Domicilio"?`\nDirección: ${saved.delivery.address}\nColonia: ${saved.delivery.neighborhood}${saved.delivery.reference?`\nReferencia: ${saved.delivery.reference}`:""}`:`\nRecoger en: ${saved.delivery?.pickupAt||"Nainari 210, Cd. Obregón"}`;
       const savedCash=saved.payment?.method==="Efectivo"&&saved.payment.cashChange?`\nPagaré con: $${saved.payment.cashChange}`:"";
-      const message=`Hola, quiero hacer este pedido de Súper Kitchen:\nFolio: ${saved.folio}\nNombre: ${saved.customer?.name||orderPayload.name}\nTeléfono: ${saved.customer?.phone||orderPayload.phone}\nEntrega: ${saved.delivery?.type||delivery}${savedAddress}\nPago: ${saved.payment?.method||payment}${savedCash}${saved.notes?`\nNotas: ${saved.notes}`:""}\n\n${lines.join("\n")}\nSubtotal de productos: ${money(saved.subtotal)}\nEnvío: ${money(saved.shipping||0)}${saved.deliveryDistanceKm?` (${saved.deliveryDistanceKm.toFixed(1)} km)`:""}\nTotal: ${money(saved.total||saved.subtotal)}`;
+      const shippingPending=saved.delivery?.type==="Domicilio"&&saved.shipping==null;
+      const message=`Hola, quiero hacer este pedido de Súper Kitchen:\nFolio: ${saved.folio}\nNombre: ${saved.customer?.name||orderPayload.name}\nTeléfono: ${saved.customer?.phone||orderPayload.phone}\nEntrega: ${saved.delivery?.type||delivery}${savedAddress}\nPago: ${saved.payment?.method||payment}${savedCash}${saved.notes?`\nNotas: ${saved.notes}`:""}\n\n${lines.join("\n")}\nSubtotal de productos: ${money(saved.subtotal)}\nEnvío: ${shippingPending?"Por confirmar por WhatsApp":`${money(saved.shipping||0)}${saved.deliveryDistanceKm?` (${saved.deliveryDistanceKm.toFixed(1)} km)`:""}`}\nTotal: ${shippingPending?"Subtotal + envío por confirmar":money(saved.total)}`;
       const whatsappUrl=`https://wa.me/526442561819?text=${encodeURIComponent(message)}`;
       if(orderWindow){orderWindow.location.href=whatsappUrl;orderWindow.opener=null;}else window.location.href=whatsappUrl;
       clearPendingOrderRequest();cart=[];saveCart();renderCart();
