@@ -37,6 +37,7 @@ form button span{margin-left:9px;font-size:24px;vertical-align:-2px}
 .admin-order__items small{display:block;color:#606760}
 .admin-order__total{display:flex;justify-content:space-between;align-items:center;font:16px Bungee,sans-serif}
 .admin-order__status{width:100%;margin-top:12px;min-height:42px;border:1px solid #9ba69b;border-radius:10px;background:white}
+.admin-order__payment-label{display:block;margin-top:12px;color:#245433;font-size:13px;font-weight:800}
 .admin-order__print{width:100%;margin-top:9px;min-height:40px;background:var(--black);color:white;font-size:12px}
 .admin-empty{padding:26px 16px;border-radius:14px;background:#fff;text-align:center;color:#4a514a}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

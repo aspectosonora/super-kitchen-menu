@@ -24,13 +24,23 @@ module.exports = async function adminOrders(req, res) {
   }
   if (req.method === "PATCH") {
     const id = String(req.query?.id || "");
-    const status = String(req.body?.status || "");
-    if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !validStatuses.has(status)) return send(res, 400, { error: "Pedido o estado inválido." });
+    const status = req.body?.status == null ? null : String(req.body.status);
+    const paymentStatus = req.body?.paymentStatus == null ? null : String(req.body.paymentStatus);
+    if (!/^[A-Za-z0-9]{10,40}$/.test(id) || (status === null && paymentStatus === null) || (status !== null && !validStatuses.has(status)) || (paymentStatus !== null && !["pendiente", "pagado"].includes(paymentStatus))) return send(res, 400, { error: "Pedido o estado inválido." });
     try {
       const ref = db.collection("orders").doc(id);
       if (!(await ref.get()).exists) return send(res, 404, { error: "No encontramos ese pedido." });
       const changedAt = Timestamp.now();
-      await ref.update({ status, updatedAt: changedAt, statusHistory: FieldValue.arrayUnion({ status, changedAt, actor: "admin" }) });
+      const updates = { updatedAt: changedAt };
+      if (status !== null) {
+        updates.status = status;
+        updates.statusHistory = FieldValue.arrayUnion({ status, changedAt, actor: "admin" });
+      }
+      if (paymentStatus !== null) {
+        updates["payment.status"] = paymentStatus;
+        updates.paymentStatusHistory = FieldValue.arrayUnion({ status: paymentStatus, changedAt, actor: "admin" });
+      }
+      await ref.update(updates);
       return send(res, 200, { updated: true });
     } catch (error) {
       console.error("admin_order_update_failed", error?.message || "unknown");
