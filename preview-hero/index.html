@@ -116,6 +116,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 <script>
 document.querySelectorAll('a[href="#menu"]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();document.querySelector('#menu').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});history.replaceState(null,'','#menu')}));
 </script>
-<script src="./catalog.js?v=20261202-6" defer></script>
+<script src="./catalog.js?v=20261207-auth-points-1" defer></script>
+<script src="./firebase-config.js"></script>
+<script type="module" src="./customer.js"></script>
 </body>
 </html>

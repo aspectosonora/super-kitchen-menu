@@ -1,5 +1,6 @@
 const { initializeApp, cert, getApps } = require("firebase-admin/app");
 const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 
 function getDatabase() {
   if (!getApps().length) {
@@ -19,4 +20,23 @@ function getDatabase() {
   return getFirestore();
 }
 
-module.exports = { getDatabase, Timestamp };
+function getFirebaseAuth() {
+  getDatabase();
+  return getAuth();
+}
+
+async function getCustomer(req, required = false) {
+  const header = String(req.headers.authorization || "");
+  const token = header.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) {
+    if (required) throw new Error("AUTH_REQUIRED");
+    return null;
+  }
+  try {
+    return await getFirebaseAuth().verifyIdToken(token, true);
+  } catch {
+    throw new Error("AUTH_INVALID");
+  }
+}
+
+module.exports = { getDatabase, getFirebaseAuth, getCustomer, Timestamp };

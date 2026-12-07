@@ -20,6 +20,9 @@ El sitio y las rutas de pedido se publican juntos en Vercel. El backend usa el A
 
 - Proyecto: `super-kitchen-menu-2026`.
 - Firestore: base `(default)` en `northamerica-south1` (Querétaro). Las reglas de `firestore.rules` niegan acceso directo desde clientes.
+- Las cuentas de clientes usan Firebase Authentication con correo/contraseña. Los perfiles quedan en `customers/{uid}`; las rutas `/api/customer/*` validan el ID token y entregan saldo e historial. El dominio de producción y `www` están incluidos entre los dominios autorizados.
+- Google Sign-In está integrado en la interfaz, pero el proveedor de Google todavía necesita su configuración OAuth en Firebase Authentication antes de poder iniciar sesión. No se debe publicar como habilitado hasta que se registre el cliente OAuth del proyecto.
+- Fidelidad: 1 punto por cada $10 del subtotal elegible, cada punto descuenta $0.50, mínimo de canje 35 puntos y vencimiento a los seis meses. El envío no genera puntos. Los puntos se acreditan únicamente al marcar un pedido como entregado y pagado; el canje se valida y descuenta en el servidor y se devuelve al cancelar.
 - Los pedidos se guardan en `orders` con folio `SK-AAAAMMDD-XXXXXX`, datos de entrega, productos, subtotal, envío, total y estado. El servidor vuelve a validar los precios y extras del menú antes de guardar.
 - El envío a domicilio se cotiza con la distancia por ruta desde Nainari 210: 0–3.9 km $35; 4–4.9 $40; 5–5.9 $45; 6–6.9 $50; 7–7.9 $55; 8–8.9 $60; 9–9.9 $65. Constellation, Villa Bonita, Cócorit y Esperanza se cobran a $70. Las direcciones fuera de esas zonas requieren confirmación por WhatsApp.
 - El pedido queda en estado `recibido` al guardarse; eso no significa que Súper Kitchen ya lo haya aceptado. Los cambios de estado se guardan con fecha y actor. Un identificador evita duplicarlo si se reintenta el envío; la configuración del repo define TTL para los registros auxiliares una vez desplegados los índices.
