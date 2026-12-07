@@ -28,7 +28,7 @@ function updateMode() {
   $("#customer-title").textContent = signedIn ? "MI CUENTA" : "INICIA SESIÓN";
   $("#customer-form").hidden = signedIn;
   $("#customer-register").hidden = signedIn;
-  $("#customer-google").hidden = signedIn;
+  $("#customer-google").hidden = signedIn || config.googleProviderEnabled !== true;
   $("#customer-reset").hidden = signedIn;
   $("#customer-logout").hidden = !signedIn;
   $("#customer-orders").hidden = !signedIn;
