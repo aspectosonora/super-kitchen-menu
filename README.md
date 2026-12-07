@@ -25,7 +25,7 @@ El sitio y las rutas de pedido se publican juntos en Vercel. El backend usa el A
 - Fidelidad: 1 punto por cada $10 del subtotal elegible, cada punto descuenta $0.50, mínimo de canje 35 puntos y vencimiento a los seis meses. El envío no genera puntos. Los puntos se acreditan únicamente al marcar un pedido como entregado y pagado; el canje se valida y descuenta en el servidor y se devuelve al cancelar.
 - Los pedidos se guardan en `orders` con folio `SK-AAAAMMDD-XXXXXX`, datos de entrega, productos, subtotal, envío, total y estado. El servidor vuelve a validar los precios y extras del menú antes de guardar.
 - El envío a domicilio consulta la distancia de ruta con el Worker de Cloudflare ya usado por The Capital Salad; la solicitud se hace desde el servidor de Súper Kitchen y el precio se calcula con las tarifas propias de Súper Kitchen: 0–3.9 km $35; 4–4.9 $40; 5–5.9 $45; 6–6.9 $50; 7–7.9 $55; 8–8.9 $60; 9–9.9 $65. Constellation, Villa Bonita, Cócorit y Esperanza se cobran a $70. Las direcciones fuera de esas zonas requieren confirmación por WhatsApp. Se limita el cotizador a 8 consultas por IP cada minuto.
-- El pedido queda en estado `recibido` al guardarse; eso no significa que Súper Kitchen ya lo haya aceptado. Los cambios de estado se guardan con fecha y actor. Un identificador evita duplicarlo si se reintenta el envío; la configuración del repo define TTL para los registros auxiliares una vez desplegados los índices.
+- El pedido queda en estado `recibido` al guardarse; eso no significa que Súper Kitchen ya lo haya aceptado. Los cambios de estado se guardan con fecha y actor. Un identificador evita duplicarlo si se reintenta el envío durante 30 días; las referencias vencidas se purgan por lotes al guardar pedidos, ya que el plan Spark no admite TTL de Firestore.
 - El acceso al panel `/preview-hero/admin.html` usa el WhatsApp configurado y una contraseña almacenada como hash scrypt; la sesión se firma en servidor y se guarda en cookie `HttpOnly`.
 - Estados disponibles: recibido, confirmado, preparando, listo, entregado y cancelado. La comanda se imprime desde cada pedido.
 
@@ -46,4 +46,4 @@ Genera el hash desde una terminal interactiva; la contraseña no se muestra mien
 
 La llave de cuenta de servicio es una credencial privilegiada: guárdala únicamente como variable privada de Vercel, limita el rol de la cuenta a Firestore y revoca la llave si se expone. No la subas al repositorio ni la envíes por chat.
 
-Una vez configuradas las variables, publica el proyecto en Vercel. Para desplegar las reglas cerradas y los TTL con Firebase CLI, ejecuta `firebase login` con la cuenta que administra el proyecto y luego `firebase deploy --only firestore`.
+Una vez configuradas las variables, publica el proyecto en Vercel. Las reglas cerradas de Firestore ya están publicadas. Si se cambia `firestore.rules` o `firestore.indexes.json`, ejecuta `firebase deploy --only firestore` con la cuenta que administra el proyecto.

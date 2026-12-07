@@ -61,10 +61,14 @@ module.exports = async function orders(req, res) {
     const savedOrder = await db.runTransaction(async (transaction) => {
       const requestSnapshot = await transaction.get(requestRef);
       if (requestSnapshot.exists) {
-        const existingRef = db.collection("orders").doc(requestSnapshot.data().orderId);
-        const existingSnapshot = await transaction.get(existingRef);
-        if (!existingSnapshot.exists) throw new Error("Idempotency record has no order.");
-        return { id: existingRef.id, ...existingSnapshot.data() };
+        const requestData = requestSnapshot.data();
+        const expiresAt = requestData.expiresAt?.toMillis?.() ?? Date.parse(requestData.expiresAt || "");
+        if (!Number.isFinite(expiresAt) || expiresAt > createdAt.toMillis()) {
+          const existingRef = db.collection("orders").doc(requestData.orderId);
+          const existingSnapshot = await transaction.get(existingRef);
+          if (!existingSnapshot.exists) throw new Error("Idempotency record has no order.");
+          return { id: existingRef.id, ...existingSnapshot.data() };
+        }
       }
       let allocation = [];
       if (pointsToRedeem > 0) {
@@ -104,9 +108,22 @@ module.exports = async function orders(req, res) {
       };
       for (const { ref: lotRef, remainingAfter } of allocation) transaction.update(lotRef, { remaining: remainingAfter, updatedAt: createdAt });
       transaction.create(ref, order);
-      transaction.create(requestRef, { orderId: ref.id, createdAt, expiresAt: new Date(createdAt.toMillis() + 30 * 24 * 60 * 60 * 1000) });
+      transaction.set(requestRef, { orderId: ref.id, createdAt, expiresAt: new Date(createdAt.toMillis() + 30 * 24 * 60 * 60 * 1000) });
       return { id: ref.id, ...order };
     });
+    try {
+      const expiredRequests = await db.collection("_order_requests")
+        .where("expiresAt", "<=", createdAt)
+        .limit(100)
+        .get();
+      if (!expiredRequests.empty) {
+        const cleanup = db.batch();
+        expiredRequests.docs.forEach((document) => cleanup.delete(document.ref));
+        await cleanup.commit();
+      }
+    } catch (cleanupError) {
+      console.warn("expired_order_requests_cleanup_failed", cleanupError?.message || "unknown");
+    }
     const responseOrder = {
       id: savedOrder.id, folio: savedOrder.folio, subtotal: savedOrder.subtotal, points: savedOrder.points, total: savedOrder.total, shipping: savedOrder.shipping, deliveryDistanceKm: savedOrder.deliveryDistanceKm, deliveryZone: savedOrder.deliveryZone,
       items: savedOrder.items, customer: savedOrder.customer, delivery: savedOrder.delivery, payment: savedOrder.payment, notes: savedOrder.notes
