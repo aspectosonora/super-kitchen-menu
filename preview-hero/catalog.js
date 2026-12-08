@@ -250,7 +250,7 @@
   [$("#delivery-address",drawer),$("#delivery-neighborhood",drawer)].forEach((input)=>{input.addEventListener("input",()=>{deliveryQuote=null;deliveryQuoteKey="";$("#delivery-estimate",drawer).textContent="Actualiza el envío al terminar la dirección.";renderCart();});input.addEventListener("blur",()=>estimateDelivery().catch(()=>{}));});
   deliveryForm.addEventListener("submit",(event)=>event.preventDefault());
   syncDeliveryFields();
-  function cartTotals() { const subtotal=cart.reduce((sum,item)=>sum+item.price*item.quantity,0),pointsEnabled=$("#use-customer-points",drawer)?.checked&&customerPointBalance>=35,pointsToRedeem=pointsEnabled?Math.min(customerPointBalance,subtotal*2):0,discount=pointsToRedeem*0.5,home=$("input[name=delivery-type]:checked",drawer)?.value==="Domicilio",quotePending=home&&(!deliveryQuote||deliveryQuote.fee==null),shipping=quotePending?null:(home?deliveryQuote.fee:0);return {count:cart.reduce((sum,item)=>sum+item.quantity,0),subtotal,pointsToRedeem,discount,shipping,total:shipping==null?null:subtotal-discount+shipping,quotePending}; }
+  function cartTotals() { const count=cart.reduce((sum,item)=>sum+item.quantity,0),subtotal=cart.reduce((sum,item)=>sum+item.price*item.quantity,0),pointsEnabled=$("#use-customer-points",drawer)?.checked&&customerPointBalance>=35,pointsToRedeem=pointsEnabled?Math.min(customerPointBalance,subtotal*2):0,discount=pointsToRedeem*0.5,home=count>0&&$("input[name=delivery-type]:checked",drawer)?.value==="Domicilio",quotePending=home&&(!deliveryQuote||deliveryQuote.fee==null),shipping=count===0?0:(quotePending?null:(home?deliveryQuote.fee:0));return {count,subtotal,pointsToRedeem,discount,shipping,total:shipping==null?null:subtotal-discount+shipping,quotePending}; }
   function renderCart() {
     saveCart();
     const {count,subtotal,pointsToRedeem,discount,shipping,total,quotePending}=cartTotals(), badge=$("#cart-count");
@@ -267,7 +267,7 @@
     $("#cart-points-line",drawer).hidden=discount===0;$("#cart-points-discount",drawer).textContent=`−${money(discount)}`;
     $("#cart-shipping-total",drawer).textContent=quotePending?"Pendiente":money(shipping);
     $("#cart-grand-total",drawer).textContent=quotePending?"Pendiente":money(total);
-    $("#cart-shipping-note",drawer).textContent=$("input[name=delivery-type]:checked",drawer)?.value==="Domicilio"?(quotePending?"El costo se confirmará por WhatsApp antes de preparar tu pedido.":(deliveryQuote.distanceKm?`Ruta ${deliveryQuote.distanceKm.toFixed(1)} km desde Nainari 210.`:"Zona especial con tarifa fija de $70.")):"Recoger en sucursal: sin costo de envío.";
+    $("#cart-shipping-note",drawer).textContent=count===0?"Agrega platillos para comenzar tu pedido.":($("input[name=delivery-type]:checked",drawer)?.value==="Domicilio"?(quotePending?"El costo se confirmará por WhatsApp antes de preparar tu pedido.":(deliveryQuote.distanceKm?`Ruta ${deliveryQuote.distanceKm.toFixed(1)} km desde Nainari 210.`:"Zona especial con tarifa fija de $70.")):"Recoger en sucursal: sin costo de envío.");
     $("#cart-empty",drawer).hidden=count>0;
     $("#empty-cart",drawer).disabled=count===0;
     $("#send-order",drawer).disabled=count===0;
