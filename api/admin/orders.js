@@ -8,21 +8,38 @@ const validStatuses = new Set(["recibido", "confirmado", "preparando", "listo", 
 module.exports = async function adminOrders(req, res) {
   if (!sameOrigin(req)) return send(res, 403, { error: "Solicitud no permitida." });
   if (!isAdmin(req)) return send(res, 401, { error: "Inicia sesión para continuar." });
-  const db = getDatabase();
   if (req.method === "GET") {
     try {
-      const snapshot = await db.collection("orders").orderBy("createdAt", "desc").limit(75).get();
-      const orders = snapshot.docs.map((doc) => {
+      const db = getDatabase();
+      const limit = Math.min(75, Math.max(10, Number.parseInt(req.query?.limit, 10) || 50));
+      const customerUid = String(req.query?.customerUid || "");
+      if (customerUid && !/^[A-Za-z0-9:_-]{8,128}$/.test(customerUid)) return send(res, 400, { error: "Cliente inválido." });
+      const collection = db.collection("orders");
+      let query = customerUid
+        ? collection.where("customerUid", "==", customerUid).orderBy("createdAt", "desc")
+        : collection.orderBy("createdAt", "desc");
+      if (req.query?.cursor) {
+        const cursorId = String(req.query.cursor);
+        if (!/^[A-Za-z0-9]{10,40}$/.test(cursorId)) return send(res, 400, { error: "Paginación inválida." });
+        const cursorSnapshot = await collection.doc(cursorId).get();
+        if (!cursorSnapshot.exists) return send(res, 400, { error: "No se encontró el punto de paginación." });
+        query = query.startAfter(cursorSnapshot);
+      }
+      const snapshot = await query.limit(limit + 1).get();
+      const hasMore = snapshot.docs.length > limit;
+      const page = snapshot.docs.slice(0, limit);
+      const orders = page.map((doc) => {
         const data = doc.data();
         return { id: doc.id, ...data, createdAt: data.createdAt?.toDate?.().toISOString() || null, updatedAt: data.updatedAt?.toDate?.().toISOString() || null };
       });
-      return send(res, 200, { orders });
+      return send(res, 200, { orders, hasMore, nextCursor: hasMore ? page.at(-1)?.id || null : null });
     } catch (error) {
       console.error("admin_orders_read_failed", error?.message || "unknown");
       return send(res, 503, { error: "No se pudieron cargar los pedidos." });
     }
   }
   if (req.method === "PATCH") {
+    const db = getDatabase();
     const id = String(req.query?.id || "");
     const status = req.body?.status == null ? null : String(req.body.status);
     const paymentStatus = req.body?.paymentStatus == null ? null : String(req.body.paymentStatus);

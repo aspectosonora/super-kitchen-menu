@@ -13,7 +13,7 @@
     <header class="admin-header">
       <a href="./index.html" aria-label="Volver al menú">‹</a>
       <img src="./assets/logo-estrella-tagline.png" alt="Súper Kitchen">
-      <span>ADMIN</span>
+      <div class="admin-header__right"><span>ADMIN</span><button class="admin-logout" id="admin-logout" type="button" hidden>Salir</button></div>
     </header>
     <section class="admin-login" id="admin-login">
       <p class="admin-eyebrow">PANEL DE CONTROL</p>
@@ -27,11 +27,67 @@
       <p class="admin-message" id="admin-login-message" role="status" aria-live="polite"></p>
     </section>
     <section class="admin-dashboard" id="admin-dashboard" hidden>
-      <div class="admin-dashboard__heading"><div><p class="admin-eyebrow">SÚPER KITCHEN</p><h1>Pedidos recibidos</h1></div><div class="admin-dashboard__actions"><button class="admin-refresh" id="admin-refresh" type="button">Actualizar</button><button class="admin-logout" id="admin-logout" type="button">Salir</button></div></div>
+      <div class="admin-dashboard__heading">
+        <div><p class="admin-eyebrow">SÚPER KITCHEN · OPERACIÓN</p><h1 id="view-title">Resumen de hoy</h1><p class="admin-date" id="admin-date"></p></div>
+        <button class="admin-refresh" id="admin-refresh" type="button" aria-label="Actualizar información">↻</button>
+      </div>
+      <nav class="admin-nav" aria-label="Secciones administrativas">
+        <button type="button" data-view="home" aria-current="page">Inicio</button>
+        <button type="button" data-view="orders">Pedidos</button>
+        <button type="button" data-view="customers">Clientes</button>
+        <button type="button" data-view="info">Información</button>
+      </nav>
       <p class="admin-message" id="admin-list-message" role="status" aria-live="polite"></p>
-      <div class="admin-orders" id="admin-orders"></div>
+
+      <section class="admin-view" data-panel="home">
+        <div class="admin-metrics" id="admin-metrics" aria-live="polite">
+          <article><span>Pedidos hoy</span><strong id="metric-today">—</strong></article>
+          <article><span>Por confirmar</span><strong id="metric-waiting">—</strong></article>
+          <article><span>Pedidos activos</span><strong id="metric-active">—</strong></article>
+          <article><span>Listos</span><strong id="metric-ready">—</strong></article>
+          <article class="admin-metrics__wide"><span>Cobrado hoy · entregados y pagados</span><strong id="metric-paid">—</strong></article>
+          <article class="admin-metrics__wide"><span>Envíos de hoy por confirmar</span><strong id="metric-shipping">—</strong></article>
+        </div>
+        <div class="admin-section-heading"><div><p class="admin-eyebrow">LO MÁS RECIENTE</p><h2>Últimos pedidos</h2></div><button type="button" class="text-button" data-open-view="orders">Ver todos ›</button></div>
+        <div class="admin-orders" id="admin-recent-orders"></div>
+      </section>
+
+      <section class="admin-view" data-panel="orders" hidden>
+        <div class="admin-filter-card">
+          <label class="admin-search">Buscar pedido<input id="order-search" type="search" placeholder="Folio, cliente, teléfono o colonia" autocomplete="off"></label>
+          <div class="admin-filter-grid">
+            <label>Estado<select id="filter-status"><option value="">Todos</option><option value="recibido">Recibido</option><option value="confirmado">Confirmado</option><option value="preparando">Preparando</option><option value="listo">Listo</option><option value="entregado">Entregado</option><option value="cancelado">Cancelado</option></select></label>
+            <label>Entrega<select id="filter-delivery"><option value="">Todas</option><option value="Domicilio">Domicilio</option><option value="Recoger">Recoger</option></select></label>
+            <label>Pago<select id="filter-payment"><option value="">Todos</option><option value="pendiente">Pendiente</option><option value="pagado">Pagado</option><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select></label>
+            <label>Desde<input id="filter-from" type="date"></label>
+            <label>Hasta<input id="filter-to" type="date"></label>
+          </div>
+          <p class="admin-filter-note" id="orders-scope">Mostrando los pedidos recientes.</p>
+        </div>
+        <div class="admin-orders" id="admin-orders"></div>
+        <button class="admin-load-more" id="admin-load-more" type="button" hidden>CARGAR PEDIDOS ANTERIORES</button>
+      </section>
+
+      <section class="admin-view" data-panel="customers" hidden>
+        <div class="admin-filter-card">
+          <p class="admin-eyebrow">CUENTAS REGISTRADAS</p><h2>Clientes</h2>
+          <label class="admin-search">Buscar en esta página<input id="customer-search" type="search" placeholder="Nombre, correo o teléfono" autocomplete="off"></label>
+          <p class="admin-filter-note">Abre un perfil para ver sus puntos disponibles y sus últimos pedidos.</p>
+        </div>
+        <div class="admin-customers" id="admin-customers"></div>
+        <button class="admin-load-more" id="admin-customers-more" type="button" hidden>CARGAR MÁS CLIENTES</button>
+        <section class="admin-customer-detail" id="customer-detail" hidden></section>
+      </section>
+
+      <section class="admin-view" data-panel="info" hidden>
+        <div class="admin-info-card"><p class="admin-eyebrow">SUCURSAL</p><h2>Súper Kitchen</h2><p>Nainari 210, Ciudad Obregón, Sonora</p><a href="https://www.google.com/maps/search/?api=1&query=Super+Kitchen+Nainari+210+Ciudad+Obregon" target="_blank" rel="noopener">Abrir mapa y cómo llegar ›</a></div>
+        <div class="admin-info-card"><p class="admin-eyebrow">HORARIO DE ATENCIÓN</p><h2>Estamos para servirte</h2><p><strong>Lunes a viernes</strong><br>11:00 a. m. – 7:00 p. m.</p><p><strong>Sábado y domingo</strong><br>11:00 a. m. – 5:00 p. m.</p></div>
+        <div class="admin-info-card"><p class="admin-eyebrow">CONTACTO</p><h2>Atención al cliente</h2><a href="tel:+526442561819">644 256 1819</a><a href="mailto:superkitchenmx@gmail.com">superkitchenmx@gmail.com</a></div>
+        <div class="admin-info-card"><p class="admin-eyebrow">TARIFAS DE DOMICILIO</p><h2>Envío por distancia</h2><p>0–3.9 km · $35<br>4–4.9 km · $40<br>5–5.9 km · $45<br>6–6.9 km · $50<br>7–7.9 km · $55<br>8–8.9 km · $60<br>9–9.9 km · $65</p><p>Constellation, Villa Bonita, Cócorit y Esperanza · $70</p></div>
+        <div class="admin-info-card"><p class="admin-eyebrow">PEDIDOS</p><h2>Estados disponibles</h2><p>Recibido → Confirmado → Preparando → Listo → Entregado</p><p>Cancelado · se usa cuando el negocio decide no continuar con el pedido.</p><p>Los puntos se acreditan al quedar el pedido entregado y pagado.</p></div>
+      </section>
     </section>
-    <footer>Base operativa · Ciudad Obregón</footer>
+    <footer>Administración privada · Ciudad Obregón</footer>
   </main>
 </body>
 </html>
