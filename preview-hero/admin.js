@@ -66,7 +66,7 @@
     const button = loginForm.querySelector("button");
     button.disabled = true; loginMessage.textContent = "Validando acceso…";
     try {
-      await request("/api/admin/auth", { method: "POST", body: JSON.stringify({ phone: $("#admin-phone").value, password: $("#admin-password").value }) });
+      await request("/api/admin/auth", { method: "POST", body: JSON.stringify({ email: $("#admin-email").value.trim(), password: $("#admin-password").value }) });
       $("#admin-password").value = "";
       loginMessage.textContent = "";
       showDashboard();
