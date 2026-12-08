@@ -1,0 +1,14 @@
+name = "super-kitchen-delivery"
+main = "super-kitchen-delivery.js"
+compatibility_date = "2026-12-08"
+workers_dev = true
+
+[[d1_databases]]
+binding = "SK_AUTH_DB"
+database_name = "SK_DELIVERY_AUTH"
+database_id = "18b3500f-20e9-4f27-8dc2-342a96460d29"
+migrations_dir = "migrations"
+
+[[services]]
+binding = "TCS_QUOTE"
+service = "api-tarifas-cajeme"

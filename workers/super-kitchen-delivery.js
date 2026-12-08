@@ -5,7 +5,7 @@ export default {
     if (request.method !== "POST" || new URL(request.url).pathname !== "/quote") {
       return json({ ok: false, message: "Endpoint no encontrado" }, 404);
     }
-    if (!env.SK_WORKER_HMAC_SECRET || !env.SK_DELIVERY_NONCES) {
+    if (!env.SK_WORKER_HMAC_SECRET || !env.SK_AUTH_DB) {
       return json({ ok: false, message: "Cotizador no disponible" }, 503);
     }
 
@@ -33,11 +33,18 @@ export default {
     for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ (provided.charCodeAt(i) || 0);
     if (diff !== 0) return json({ ok: false, message: "Solicitud no autorizada" }, 401);
 
-    const nonceKey = `sk:${nonce}`;
-    if (await env.SK_DELIVERY_NONCES.get(nonceKey)) {
-      return json({ ok: false, message: "Solicitud repetida" }, 409);
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const results = await env.SK_AUTH_DB.batch([
+        env.SK_AUTH_DB.prepare("DELETE FROM sk_delivery_nonces WHERE expires_at <= ?").bind(now),
+        env.SK_AUTH_DB.prepare("INSERT INTO sk_delivery_nonces (nonce, expires_at) VALUES (?, ?) ON CONFLICT(nonce) DO NOTHING").bind(nonce, now + 600)
+      ]);
+      if (Number(results?.[1]?.meta?.changes) !== 1) {
+        return json({ ok: false, message: "Solicitud repetida" }, 409);
+      }
+    } catch {
+      return json({ ok: false, message: "Cotizador no disponible" }, 503);
     }
-    await env.SK_DELIVERY_NONCES.put(nonceKey, "1", { expirationTtl: 600 });
 
     let body;
     try { body = JSON.parse(rawBody); }
