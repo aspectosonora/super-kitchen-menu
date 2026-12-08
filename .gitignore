@@ -12,6 +12,8 @@
 !/scripts/**
 !/api/
 !/api/**
+!/workers/
+!/workers/**
 !/preview-hero/
 !/preview-hero/admin.html
 !/preview-hero/admin.css
